@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ali Sher Khan — Software Engineer & AI Researcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#020c18;--bg2:#030f1e;--bg3:#041224;
+  --cyan:#06b6d4;--cyan2:#67e8f9;--blue:#3b82f6;
+  --gold:#f59e0b;--green:#10b981;
+  --txt:#e8f4f8;--txt2:rgba(232,244,248,.52);--txt3:rgba(232,244,248,.27);
+  --gbg:rgba(6,182,212,.04);--gborder:rgba(6,182,212,.1);--gborder2:rgba(6,182,212,.3);
+  --grad:linear-gradient(135deg,#0891b2,#3b82f6);
+  --gtext:linear-gradient(135deg,#06b6d4 0%,#3b82f6 60%,#8b5cf6 100%);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;cursor:none}
+
+/* ── CURSOR ── */
+#cur{position:fixed;width:8px;height:8px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:width .15s,height .15s}
+#cur-ring{position:fixed;width:30px;height:30px;border:1px solid rgba(6,182,212,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);mix-blend-mode:screen}
+
+/* ── THREE.JS CANVAS ── */
+#space-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── ORBS ── */
+.orbs{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(90px)}
+.orb1{width:650px;height:650px;background:radial-gradient(circle,rgba(6,182,212,.14),transparent 70%);top:-220px;right:-180px;animation:od1 24s ease-in-out infinite}
+.orb2{width:450px;height:450px;background:radial-gradient(circle,rgba(59,130,246,.1),transparent 70%);bottom:-120px;left:-80px;animation:od2 30s ease-in-out infinite}
+.orb3{width:280px;height:280px;background:radial-gradient(circle,rgba(139,92,246,.07),transparent 70%);top:42%;left:40%;animation:od3 20s ease-in-out infinite}
+@keyframes od1{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(45px,-65px) scale(1.09)}70%{transform:translate(-25px,35px) scale(.94)}}
+@keyframes od2{0%,100%{transform:translate(0,0)}35%{transform:translate(-45px,38px) scale(1.08)}70%{transform:translate(28px,-22px) scale(.95)}}
+@keyframes od3{0%,100%{transform:translate(0,0)}50%{transform:translate(55px,-38px) scale(1.06)}}
+
+/* ── GRID ── */
+.grid-ov{position:fixed;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(6,182,212,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(6,182,212,.022) 1px,transparent 1px);background-size:60px 60px}
+
+/* ── PARTICLES ── */
+.pt-layer{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.pt{position:absolute;border-radius:50%;background:rgba(6,182,212,.5);animation:pt-rise linear infinite}
+@keyframes pt-rise{0%{transform:translateY(100vh);opacity:0}8%{opacity:1}92%{opacity:.12}100%{transform:translateY(-60px) translateX(20px);opacity:0}}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;padding:16px 0;transition:all .4s}
+nav.solid{background:rgba(2,12,24,.85);backdrop-filter:blur(28px);border-bottom:1px solid var(--gborder)}
+.nav-in{max-width:1120px;margin:0 auto;padding:0 36px;display:flex;justify-content:space-between;align-items:center}
+.n-name{font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;background:var(--gtext);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.3px}
+.n-links{display:flex;align-items:center;gap:4px}
+.n-links a{font-size:13px;color:var(--txt2);text-decoration:none;padding:7px 14px;border-radius:30px;transition:all .2s}
+.n-links a:hover{color:var(--txt);background:var(--gbg)}
+.n-cta{background:var(--grad)!important;color:#fff!important;font-weight:600;border-radius:30px!important}
+
+/* ── WRAP ── */
+.wrap{max-width:1120px;margin:0 auto;padding:0 36px;position:relative;z-index:5}
+
+/* ── HERO ── */
+#hero{min-height:100vh;display:flex;align-items:center;padding-top:90px}
+.hero-layout{display:grid;grid-template-columns:1fr 310px;gap:52px;align-items:center}
+.h-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:20px;animation:fu .8s .05s ease both}
+.h-tag::before{content:'';width:20px;height:1px;background:var(--cyan);opacity:.6}
+.h-name{font-family:'Outfit',sans-serif;font-size:clamp(50px,6.5vw,80px);font-weight:800;line-height:.95;letter-spacing:-3px;margin-bottom:14px}
+.h-name .line1{display:block;animation:fu .9s .08s ease both;color:var(--txt)}
+.h-name .line2{display:block;background:var(--gtext);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fu .9s .16s ease both}
+.h-role{font-size:14px;color:var(--txt2);margin-bottom:14px;animation:fu .9s .22s ease both}
+.h-role b{color:var(--cyan);font-weight:600}
+.h-cgpa{display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:8px;padding:7px 14px;font-size:13px;color:#fde68a;margin-bottom:20px;animation:fu .9s .27s ease both}
+.h-desc{font-size:15px;color:var(--txt2);line-height:1.85;max-width:490px;margin-bottom:32px;animation:fu .9s .32s ease both}
+.h-btns{display:flex;gap:12px;flex-wrap:wrap;animation:fu .9s .38s ease both}
+.btn-p{background:var(--grad);color:#fff;border:none;padding:13px 28px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .25s,box-shadow .25s}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(6,182,212,.3)}
+.btn-g{background:var(--gbg);color:var(--txt);border:1px solid var(--gborder);padding:13px 28px;border-radius:10px;font-size:14px;cursor:pointer;font-family:'Outfit',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .25s}
+.btn-g:hover{border-color:var(--gborder2);background:rgba(6,182,212,.08);transform:translateY(-2px)}
+
+/* Hero Card */
+.hero-card{background:var(--gbg);border:1px solid var(--gborder);border-radius:20px;padding:26px;backdrop-filter:blur(16px);position:relative;overflow:hidden;animation:fl .9s .3s ease both}
+.hero-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.hero-card::after{content:'';position:absolute;inset:0;border-radius:20px;background:linear-gradient(135deg,rgba(6,182,212,.06),transparent 55%);pointer-events:none}
+.hc-av{width:62px;height:62px;border-radius:14px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;margin:0 auto 12px;box-shadow:0 0 30px rgba(6,182,212,.35)}
+.hc-name{font-size:15px;font-weight:700;text-align:center;color:var(--txt);margin-bottom:2px}
+.hc-sub{font-size:11px;color:var(--txt3);text-align:center;margin-bottom:18px}
+.hc-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.hcs{background:rgba(255,255,255,.03);border:1px solid var(--gborder);border-radius:10px;padding:10px;text-align:center}
+.hcs-n{font-size:20px;font-weight:800;background:var(--gtext);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hcs-l{font-size:10px;color:var(--txt3);letter-spacing:.4px;margin-top:1px}
+.grant-box{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.22);border-radius:10px;padding:11px 13px;display:flex;gap:9px;align-items:flex-start;margin-bottom:12px}
+.gi{font-size:19px;flex-shrink:0}
+.gt2{font-size:10px;font-weight:700;color:#fbbf24;margin-bottom:2px;letter-spacing:.3px}
+.gs{font-size:10px;color:rgba(251,191,36,.55);line-height:1.4}
+.hc-socs{display:flex;gap:7px}
+.hcs2{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:rgba(255,255,255,.03);border:1px solid var(--gborder);border-radius:8px;padding:7px 5px;font-size:11px;color:var(--txt2);text-decoration:none;transition:all .2s}
+.hcs2:hover{border-color:var(--gborder2);color:var(--cyan);background:rgba(6,182,212,.07)}
+.hcs2 svg{width:13px;height:13px;fill:currentColor;flex-shrink:0}
+
+/* Scroll hint */
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;opacity:0;animation:fu 1s 1.4s ease forwards}
+.sh-line{width:1px;height:44px;background:linear-gradient(to bottom,rgba(6,182,212,.6),transparent);animation:sh-pulse 2s ease-in-out infinite}
+@keyframes sh-pulse{0%,100%{height:44px;opacity:.55}50%{height:58px;opacity:1}}
+.sh-txt{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--txt3)}
+
+/* ── ANIMATIONS ── */
+@keyframes fu{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fl{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:translateX(0)}}
+.rv{opacity:0;transform:translateY(30px);transition:opacity .75s ease,transform .75s ease}
+.rv.in{opacity:1;transform:translateY(0)}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+.rv.d4{transition-delay:.32s}.rv.d5{transition-delay:.4s}.rv.d6{transition-delay:.5s}
+
+/* ── SECTION ── */
+section{padding:110px 0}
+.s-tag{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
+.s-tag::before{content:'';width:18px;height:1px;background:var(--cyan)}
+.s-title{font-family:'Outfit',sans-serif;font-size:clamp(34px,4vw,48px);font-weight:800;letter-spacing:-1.5px;margin-bottom:14px;line-height:1}
+.s-title .gt{background:var(--gtext);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.s-desc{font-size:15px;color:var(--txt2);line-height:1.85;max-width:520px;margin-bottom:60px}
+.ch{text-align:center}.ch .s-desc{margin:0 auto 60px}
+.divider{border:none;border-top:1px solid var(--gborder);margin:0}
+
+/* ── ABOUT ── */
+#about{background:rgba(6,182,212,.015)}
+.about-g{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:start}
+.about-body p{font-size:15px;color:var(--txt2);line-height:1.9;margin-bottom:14px}
+.about-body p b{color:var(--txt);font-weight:600}
+.rsp-card{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.22);border-radius:14px;padding:20px 22px;display:flex;gap:14px;margin-top:26px;position:relative;overflow:hidden}
+.rsp-card::before{content:'RSP';position:absolute;right:-4px;top:8px;font-size:52px;font-weight:800;color:rgba(245,158,11,.05);letter-spacing:2px}
+.rsp-ico{font-size:30px;flex-shrink:0}
+.rsp-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#fbbf24;margin-bottom:4px;font-weight:700}
+.rsp-nm{font-size:14px;font-weight:700;color:#fde68a;margin-bottom:4px}
+.rsp-ds{font-size:12px;color:rgba(253,230,138,.58);line-height:1.6}
+.about-cards{display:flex;flex-direction:column;gap:12px}
+.ac{background:var(--gbg);border:1px solid var(--gborder);border-radius:12px;padding:15px 17px;display:flex;align-items:flex-start;gap:11px;transition:all .3s;cursor:default}
+.ac:hover{border-color:var(--gborder2);transform:translateX(6px);background:rgba(6,182,212,.06)}
+.ac-ic{font-size:19px;flex-shrink:0;margin-top:1px}
+.ac-t{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:2px}
+.ac-s{font-size:12px;color:var(--txt2);line-height:1.5}
+
+/* ── EXPERIENCE ── */
+#experience{background:rgba(3,15,30,.5)}
+.timeline{position:relative;padding-left:30px;max-width:740px}
+.timeline::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:linear-gradient(to bottom,var(--cyan),var(--blue),transparent)}
+.tl-item{position:relative;margin-bottom:44px}
+.tl-dot{position:absolute;left:-37px;top:5px;width:14px;height:14px;border-radius:50%;border:2px solid var(--cyan);background:var(--bg);box-shadow:0 0 14px rgba(6,182,212,.5)}
+.tl-dot.b{border-color:var(--blue);box-shadow:0 0 14px rgba(59,130,246,.45)}
+.tl-period{font-size:11px;color:var(--txt3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.tl-role{font-size:18px;font-weight:700;margin-bottom:3px;color:var(--txt)}
+.tl-co{font-size:13px;color:var(--cyan);margin-bottom:12px;font-style:italic}
+.tl-pts{list-style:none;display:flex;flex-direction:column;gap:7px}
+.tl-pts li{font-size:13px;color:var(--txt2);line-height:1.7;padding-left:18px;position:relative}
+.tl-pts li::before{content:'→';position:absolute;left:0;color:var(--cyan);font-size:11px;top:2px}
+.tl-pts li b{color:var(--txt);font-weight:600}
+
+/* ── SKILLS ── */
+#skills{}
+.skills-g{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.sk-c{background:var(--gbg);border:1px solid var(--gborder);border-radius:18px;padding:24px;position:relative;overflow:hidden;transition:all .3s}
+.sk-c:hover{border-color:var(--gborder2);transform:translateY(-5px);background:rgba(6,182,212,.05)}
+.sk-c::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sk-c.c1::before{background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.sk-c.c2::before{background:linear-gradient(90deg,var(--green),var(--cyan))}
+.sk-c.c3::before{background:linear-gradient(90deg,var(--gold),#f472b6)}
+.sk-c.c4::before{background:linear-gradient(90deg,var(--blue),#8b5cf6)}
+.sk-ico{font-size:24px;margin-bottom:10px}
+.sk-title{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--txt)}
+.sk-row{margin-bottom:9px}
+.sk-head{display:flex;justify-content:space-between;margin-bottom:5px}
+.sk-n{font-size:12px;color:var(--txt2)}.sk-p{font-size:11px;color:var(--txt3)}
+.bar-bg{height:3px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;width:0;transition:width 1.6s cubic-bezier(.22,1,.36,1)}
+.f1{background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.f2{background:linear-gradient(90deg,var(--green),var(--cyan))}
+.f3{background:linear-gradient(90deg,var(--gold),#f472b6)}
+.f4{background:linear-gradient(90deg,var(--blue),#8b5cf6)}
+.tools-row{grid-column:span 3;background:var(--gbg);border:1px solid var(--gborder);border-radius:18px;padding:24px;display:flex;gap:32px;align-items:center;flex-wrap:wrap}
+.tools-label{font-size:14px;font-weight:700;color:var(--txt);flex-shrink:0}
+.tools-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:11px;padding:5px 14px;border-radius:20px;background:rgba(6,182,212,.07);border:1px solid rgba(6,182,212,.18);color:var(--cyan2)}
+.chip.g{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.18);color:#6ee7b7}
+.chip.b{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.18);color:#fcd34d}
+
+/* ── PROJECTS ── */
+#projects{}
+.proj-g{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.p-feat{grid-column:span 2}
+.pc{background:var(--gbg);border:1px solid var(--gborder);border-radius:18px;padding:26px;position:relative;overflow:hidden;transition:all .3s;cursor:default}
+.pc:hover{border-color:var(--gborder2);transform:translateY(-6px);box-shadow:0 20px 55px rgba(6,182,212,.1)}
+.pc.p-feat{background:linear-gradient(135deg,rgba(6,182,212,.06),rgba(59,130,246,.04));border-color:rgba(6,182,212,.15)}
+.pc-num{position:absolute;top:14px;right:18px;font-size:44px;font-weight:800;color:rgba(6,182,212,.08);line-height:1;pointer-events:none}
+.pc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.pc-tag{font-size:10px;padding:3px 9px;border-radius:20px;background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.2);color:var(--cyan2)}
+.pc-tag.ai{background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.2);color:#c4b5fd}
+.pc-tag.be{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.2);color:#6ee7b7}
+.pc-tag.re{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.2);color:#fcd34d}
+.pc-title{font-size:16px;font-weight:700;margin-bottom:8px;color:var(--txt)}
+.pc-desc{font-size:13px;color:var(--txt2);line-height:1.7;margin-bottom:14px}
+.pc-link{font-size:12px;color:var(--cyan);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:gap .2s}
+.pc-link:hover{gap:9px}
+
+/* ── CERTS ── */
+#certs{background:rgba(3,15,30,.5)}
+.certs-g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cert-c{background:var(--gbg);border:1px solid var(--gborder);border-radius:14px;padding:20px;display:flex;gap:12px;align-items:flex-start;transition:all .3s}
+.cert-c:hover{border-color:var(--gborder2);transform:translateY(-3px)}
+.cert-ic{font-size:24px;flex-shrink:0}
+.cert-t{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:3px}
+.cert-s{font-size:11px;color:var(--txt2)}
+
+/* ── CONTACT ── */
+#contact{text-align:center}
+.contact-inner{max-width:640px;margin:0 auto}
+.contact-card{background:var(--gbg);border:1px solid var(--gborder);border-radius:24px;padding:56px 48px;position:relative;overflow:hidden}
+.contact-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--blue),#8b5cf6)}
+.contact-card::after{content:'';position:absolute;inset:0;border-radius:24px;background:linear-gradient(135deg,rgba(6,182,212,.05),transparent 55%);pointer-events:none}
+.cc-title{font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;letter-spacing:-1px;margin-bottom:12px}
+.cc-desc{font-size:15px;color:var(--txt2);line-height:1.8;margin-bottom:36px}
+.cc-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+.cc-links{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:36px}
+.cc-link{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--txt2);text-decoration:none;transition:color .2s}
+.cc-link:hover{color:var(--cyan)}
+.cc-link svg{width:15px;height:15px;fill:currentColor}
+/* Form */
+.cf-wrap{text-align:left;margin-top:4px}
+.cf-label{font-size:13px;font-weight:600;color:var(--txt);text-align:center;margin-bottom:16px}
+.cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.cf-full{grid-column:span 2}
+.cf-field{background:rgba(255,255,255,.04);border:1px solid var(--gborder);border-radius:10px;padding:12px 15px;font-size:13px;color:var(--txt);font-family:'Outfit',sans-serif;width:100%;outline:none;transition:border-color .2s}
+.cf-field::placeholder{color:var(--txt3)}
+.cf-field:focus{border-color:rgba(6,182,212,.4)}
+textarea.cf-field{resize:none;height:96px}
+.cf-btn{width:100%;background:var(--grad);color:#fff;border:none;padding:13px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;margin-top:4px;transition:transform .2s,box-shadow .2s}
+.cf-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(6,182,212,.3)}
+.cf-ok{display:none;text-align:center;padding:20px;color:#6ee7b7;font-size:14px}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--gborder);padding:28px 0;text-align:center;font-size:13px;color:var(--txt3);position:relative;z-index:5}
+footer b{color:var(--cyan)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(6,182,212,.35);border-radius:3px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .hero-layout{grid-template-columns:1fr}
+  .hero-card{display:none}
+  .about-g{grid-template-columns:1fr}
+  .skills-g,.tools-row{grid-template-columns:1fr}
+  .tools-row{grid-column:span 1}
+  .proj-g{grid-template-columns:1fr}
+  .p-feat{grid-column:span 1}
+  .certs-g{grid-template-columns:1fr}
+  .n-links{display:none}
+  .cf-grid{grid-template-columns:1fr}
+  .cf-full{grid-column:span 1}
+}
+@media(max-width:600px){
+  .wrap{padding:0 20px}
+  section{padding:80px 0}
+  .contact-card{padding:36px 20px}
+  .skills-g{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<canvas id="space-canvas"></canvas>
+<div class="orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div class="grid-ov"></div>
+<div class="pt-layer" id="pt-layer"></div>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <div class="nav-in">
+    <span class="n-name">Ali Sher Khan</span>
+    <div class="n-links">
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact" class="n-cta">Hire Me</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="wrap">
+    <div class="hero-layout">
+      <div>
+        <div class="h-tag">Software Engineer · AI Researcher</div>
+        <h1 class="h-name">
+          <span class="line1">Ali Sher</span>
+          <span class="line2">Khan</span>
+        </h1>
+        <p class="h-role"><b>MERN Stack Developer</b> &nbsp;·&nbsp; Deep Learning &nbsp;·&nbsp; Haripur, KP</p>
+        <div class="h-cgpa">⭐ CGPA 3.53 / 4.0 &nbsp;·&nbsp; University of Haripur</div>
+        <p class="h-desc">Final-year Software Engineering student building production-grade full-stack systems and AI computer vision models. KP Government RSP Grant Awardee. Graduating June 2026.</p>
+        <div class="h-btns">
+          <a href="#projects" class="btn-p">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            View Projects
+          </a>
+          <a href="#contact" class="btn-g">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Contact Me
+          </a>
+          <a href="https://github.com/Alisherkhan003" target="_blank" class="btn-g">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+      <!-- Card -->
+      <div class="hero-card" id="hero-card">
+        <div class="hc-av">ASK</div>
+        <div class="hc-name">Ali Sher Khan</div>
+        <div class="hc-sub">Software Engineer · Haripur, KP</div>
+        <div class="hc-stats">
+          <div class="hcs"><div class="hcs-n">3.53</div><div class="hcs-l">CGPA / 4.0</div></div>
+          <div class="hcs"><div class="hcs-n">1+</div><div class="hcs-l">Yrs Exp</div></div>
+          <div class="hcs"><div class="hcs-n">6+</div><div class="hcs-l">Projects</div></div>
+          <div class="hcs"><div class="hcs-n">KP</div><div class="hcs-l">Govt Grant</div></div>
+        </div>
+        <div class="grant-box">
+          <div class="gi">🏆</div>
+          <div>
+            <div class="gt2">RSP Research Grant</div>
+            <div class="gs">KP Govt · DOST Peshawar · Jan 2025</div>
+          </div>
+        </div>
+        <div class="hc-socs">
+          <a href="https://github.com/Alisherkhan003" target="_blank" class="hcs2">
+            <svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/ali-sher-khan-8b8110206" target="_blank" class="hcs2">
+            <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+          </a>
+          <a href="mailto:alisher25462@gmail.com" class="hcs2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="fill:none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Email
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="sh-txt">Scroll</div>
+    <div class="sh-line"></div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="wrap">
+    <div class="about-g">
+      <div class="rv">
+        <div class="s-tag">About Me</div>
+        <h2 class="s-title">Who I <span class="gt">Am</span></h2>
+        <div class="about-body">
+          <p>I'm <b>Ali Sher Khan</b>, a final-year Software Engineering student at the <b>University of Haripur, Pakistan</b>, graduating June 2026 with a strong CGPA of <b>3.53 / 4.0</b>.</p>
+          <p>I specialize in <b>Full-Stack Development (MERN Stack)</b> and <b>Deep Learning</b>. I've architected production systems like <b>Medisphere</b> — a multi-hospital healthcare platform — and built AI computer vision models using <b>EfficientNet-B0 with PyTorch</b>.</p>
+          <p>I interned at <b>Giga Developers Pakistan</b>, building React components, securing REST APIs, and optimizing MongoDB at production scale. I write clean, scalable code that solves real problems.</p>
+        </div>
+        <div class="rsp-card">
+          <div class="rsp-ico">🏆</div>
+          <div>
+            <div class="rsp-lbl">Research Achievement</div>
+            <div class="rsp-nm">Research Support Programme (RSP) Grant</div>
+            <div class="rsp-ds">Awarded by the Directorate of Science & Technology (DOST), Government of KP — Peshawar · Jan 2025–Present. Recognized for technical innovation and software R&D excellence.</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-cards rv d2">
+        <div class="ac"><div class="ac-ic">🎓</div><div><div class="ac-t">Education</div><div class="ac-s">BS Software Engineering<br/>University of Haripur · CGPA 3.53/4.0<br/>Graduating June 2026</div></div></div>
+        <div class="ac"><div class="ac-ic">📍</div><div><div class="ac-t">Location</div><div class="ac-s">Haripur, KP, Pakistan<br/>Open to Remote & On-site</div></div></div>
+        <div class="ac"><div class="ac-ic">💼</div><div><div class="ac-t">Internship</div><div class="ac-s">Web Developer Intern<br/>Giga Developers Pakistan<br/>July – Sept 2024</div></div></div>
+        <div class="ac"><div class="ac-ic">🤖</div><div><div class="ac-t">AI Specialization</div><div class="ac-s">Deep Learning · Computer Vision<br/>EfficientNet-B0 · PyTorch · Flask</div></div></div>
+        <div class="ac"><div class="ac-ic">📞</div><div><div class="ac-t">Contact</div><div class="ac-s">+92-03177908767<br/>alisher25462@gmail.com</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ── EXPERIENCE ── -->
+<section id="experience">
+  <div class="wrap">
+    <div class="rv ch">
+      <div class="s-tag">Career</div>
+      <h2 class="s-title">Experience &amp; <span class="gt">Honours</span></h2>
+      <p class="s-desc">Professional experience, government research recognition, and academic achievements.</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item rv">
+        <div class="tl-dot"></div>
+        <div class="tl-period">Jan 2025 – Present</div>
+        <div class="tl-role">Grant Recipient — Research Support Programme</div>
+        <div class="tl-co">Directorate of Science & Technology (DOST), KP · Peshawar, Pakistan</div>
+        <ul class="tl-pts">
+          <li>Awarded a <b>prestigious KP Government Research Grant</b> for demonstrating technical innovation in software engineering.</li>
+          <li>Managed <b>end-to-end research milestones</b> focusing on software R&D and system scalability.</li>
+          <li>Bridged the gap between <b>academic research and production-level software prototypes</b>.</li>
+        </ul>
+      </div>
+      <div class="tl-item rv d1">
+        <div class="tl-dot b"></div>
+        <div class="tl-period">July 2024 – Sept 2024</div>
+        <div class="tl-role">Web Developer Intern</div>
+        <div class="tl-co">Giga Developers Pakistan</div>
+        <ul class="tl-pts">
+          <li>Engineered responsive front-end components using <b>React.js</b>, improving user interaction speed by <b>25%</b>.</li>
+          <li>Developed secure <b>RESTful APIs</b> with Node.js & Express.js for seamless data synchronization.</li>
+          <li>Optimized <b>MongoDB</b> schemas and queries, ensuring 100% data integrity in live environments.</li>
+          <li>Collaborated in an <b>Agile</b> team to deliver high-quality code under strict deadlines.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ── SKILLS ── -->
+<section id="skills">
+  <div class="wrap">
+    <div class="rv ch">
+      <div class="s-tag">Tech Stack</div>
+      <h2 class="s-title">Skills &amp; <span class="gt">Technologies</span></h2>
+      <p class="s-desc">Full-stack, AI/ML, and tooling expertise built through real-world projects and research.</p>
+    </div>
+    <div class="skills-g">
+      <div class="sk-c c1 rv">
+        <div class="sk-ico">⚛️</div>
+        <div class="sk-title">Frontend</div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">React.js</span><span class="sk-p">88%</span></div><div class="bar-bg"><div class="bar-fill f1" data-w="88"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">JavaScript</span><span class="sk-p">85%</span></div><div class="bar-bg"><div class="bar-fill f1" data-w="85"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">HTML / CSS</span><span class="sk-p">92%</span></div><div class="bar-bg"><div class="bar-fill f1" data-w="92"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">Tailwind CSS</span><span class="sk-p">80%</span></div><div class="bar-bg"><div class="bar-fill f1" data-w="80"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">Redux</span><span class="sk-p">72%</span></div><div class="bar-bg"><div class="bar-fill f1" data-w="72"></div></div></div>
+      </div>
+      <div class="sk-c c2 rv d1">
+        <div class="sk-ico">🛠️</div>
+        <div class="sk-title">Backend</div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">Node.js</span><span class="sk-p">83%</span></div><div class="bar-bg"><div class="bar-fill f2" data-w="83"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">Express.js</span><span class="sk-p">80%</span></div><div class="bar-bg"><div class="bar-fill f2" data-w="80"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">MongoDB</span><span class="sk-p">78%</span></div><div class="bar-bg"><div class="bar-fill f2" data-w="78"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">REST APIs / JWT</span><span class="sk-p">86%</span></div><div class="bar-bg"><div class="bar-fill f2" data-w="86"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">MySQL</span><span class="sk-p">70%</span></div><div class="bar-bg"><div class="bar-fill f2" data-w="70"></div></div></div>
+      </div>
+      <div class="sk-c c3 rv d2">
+        <div class="sk-ico">🤖</div>
+        <div class="sk-title">AI / Deep Learning</div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">Python</span><span class="sk-p">80%</span></div><div class="bar-bg"><div class="bar-fill f3" data-w="80"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">PyTorch</span><span class="sk-p">72%</span></div><div class="bar-bg"><div class="bar-fill f3" data-w="72"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">EfficientNet-B0</span><span class="sk-p">73%</span></div><div class="bar-bg"><div class="bar-fill f3" data-w="73"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">Computer Vision</span><span class="sk-p">68%</span></div><div class="bar-bg"><div class="bar-fill f3" data-w="68"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span class="sk-n">Flask</span><span class="sk-p">65%</span></div><div class="bar-bg"><div class="bar-fill f3" data-w="65"></div></div></div>
+      </div>
+      <div class="tools-row rv d1">
+        <div class="tools-label">🔧 Tools & Workflow</div>
+        <div class="tools-chips">
+          <span class="chip">Git & GitHub</span>
+          <span class="chip">Postman</span>
+          <span class="chip">Agile / Scrum</span>
+          <span class="chip">Bootstrap</span>
+          <span class="chip g">JWT Auth</span>
+          <span class="chip g">Multi-Task Learning</span>
+          <span class="chip g">Redux State Mgmt</span>
+          <span class="chip b">PyTorch .pth Export</span>
+          <span class="chip b">Software Design Patterns</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ── PROJECTS ── -->
+<section id="projects">
+  <div class="wrap">
+    <div class="rv">
+      <div class="s-tag">Portfolio</div>
+      <h2 class="s-title">Featured <span class="gt">Projects</span></h2>
+      <p class="s-desc">Production-grade systems, AI models, and student tools I've built.</p>
+    </div>
+    <div class="proj-g">
+      <div class="pc p-feat rv">
+        <div class="pc-num">01</div>
+        <div class="pc-tags"><span class="pc-tag">React</span><span class="pc-tag be">Node.js</span><span class="pc-tag be">MongoDB</span><span class="pc-tag">Redux</span><span class="pc-tag">JWT</span><span class="pc-tag re">Final Year Project</span></div>
+        <div class="pc-title">Medisphere — Multi-Hospital Healthcare Platform</div>
+        <div class="pc-desc">A centralized medical ecosystem connecting multiple hospitals on a single platform. Features patient records, scheduling automation, digital prescriptions, and role-based dashboards for doctors, patients, and administrators.</div>
+        <a href="https://github.com/Alisherkhan003" target="_blank" class="pc-link">View on GitHub →</a>
+      </div>
+      <div class="pc rv d1">
+        <div class="pc-num">02</div>
+        <div class="pc-tags"><span class="pc-tag ai">Python</span><span class="pc-tag ai">EfficientNet-B0</span><span class="pc-tag ai">PyTorch</span></div>
+        <div class="pc-title">AI Gemstone Classification</div>
+        <div class="pc-desc">Multi-Task Learning model to classify gemstone types and detect authenticity. Fine-tuned EfficientNet-B0 with real-time .pth inference deployment.</div>
+        <a href="https://github.com/Alisherkhan003" target="_blank" class="pc-link">View on GitHub →</a>
+      </div>
+      <div class="pc rv">
+        <div class="pc-num">03</div>
+        <div class="pc-tags"><span class="pc-tag">React</span><span class="pc-tag be">Node.js</span><span class="pc-tag be">MongoDB</span></div>
+        <div class="pc-title">SubPak — Subscription Tracker</div>
+        <div class="pc-desc">Smart web app to track and manage all subscriptions in one place. Monitor renewals, costs, and get alerts before charges.</div>
+        <a href="https://github.com/Alisherkhan003" target="_blank" class="pc-link">View on GitHub →</a>
+      </div>
+      <div class="pc rv d1">
+        <div class="pc-num">04</div>
+        <div class="pc-tags"><span class="pc-tag">React</span><span class="pc-tag be">Node.js</span><span class="pc-tag re">Students</span></div>
+        <div class="pc-title">Scholarship Finder Portal</div>
+        <div class="pc-desc">Helping students discover national & international scholarships. Filter by eligibility, deadlines, and category — never miss an opportunity.</div>
+        <a href="https://github.com/Alisherkhan003" target="_blank" class="pc-link">View on GitHub →</a>
+      </div>
+      <div class="pc rv d2">
+        <div class="pc-num">05</div>
+        <div class="pc-tags"><span class="pc-tag ai">Python</span><span class="pc-tag ai">NLP</span><span class="pc-tag">Flask</span><span class="pc-tag">React</span></div>
+        <div class="pc-title">AI Resume Analyzer</div>
+        <div class="pc-desc">Analyzes resumes against job descriptions, scores candidates, highlights skill gaps, and suggests improvements using NLP.</div>
+        <a href="https://github.com/Alisherkhan003" target="_blank" class="pc-link">View on GitHub →</a>
+      </div>
+      <div class="pc rv d3">
+        <div class="pc-num">06</div>
+        <div class="pc-tags"><span class="pc-tag">MERN</span><span class="pc-tag">JWT</span><span class="pc-tag be">MongoDB</span></div>
+        <div class="pc-title">Full-Stack E-Commerce</div>
+        <div class="pc-desc">Secure shopping platform with product catalogs, cart management, order tracking, and role-based JWT authentication.</div>
+        <a href="https://github.com/Alisherkhan003" target="_blank" class="pc-link">View on GitHub →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ── CERTIFICATIONS ── -->
+<section id="certs">
+  <div class="wrap">
+    <div class="rv ch">
+      <div class="s-tag">Credentials</div>
+      <h2 class="s-title">Certifi<span class="gt">cations</span></h2>
+    </div>
+    <div class="certs-g">
+      <div class="cert-c rv"><div class="cert-ic">☁️</div><div><div class="cert-t">Google Cloud Networking Professional</div><div class="cert-s">Google Cloud · Networking & Infrastructure</div></div></div>
+      <div class="cert-c rv d1"><div class="cert-ic">💻</div><div><div class="cert-t">IBM Software Engineering Specialist</div><div class="cert-s">IBM · Full-Stack Software Engineering</div></div></div>
+      <div class="cert-c rv d2"><div class="cert-ic">⚛️</div><div><div class="cert-t">MERN Stack Specialist</div><div class="cert-s">MongoDB · Express · React · Node.js</div></div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-inner">
+      <div class="contact-card rv">
+        <div class="s-tag" style="justify-content:center">Contact</div>
+        <h2 class="cc-title">Let's <span class="gt">Build</span> Together</h2>
+        <p class="cc-desc">Open to internships, full-time roles, freelance projects, and research collaborations. Let's connect!</p>
+        <div class="cc-btns">
+          <a href="mailto:alisher25462@gmail.com" class="btn-p">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Send Email
+          </a>
+          <a href="https://www.linkedin.com/in/ali-sher-khan-8b8110206" target="_blank" class="btn-g">LinkedIn Profile</a>
+        </div>
+        <div class="cc-links">
+          <a href="https://github.com/Alisherkhan003" target="_blank" class="cc-link">
+            <svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            github.com/Alisherkhan003
+          </a>
+          <a href="tel:+923177908767" class="cc-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="fill:none"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.46 13.1a19.79 19.79 0 01-3.07-8.67A2 2 0 012.37 2.5h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 10a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            +92-03177908767
+          </a>
+        </div>
+        <div class="cf-wrap">
+          <div class="cf-label">Or send a direct message</div>
+          <div id="cf-form">
+            <div class="cf-grid">
+              <input class="cf-field" type="text" id="cf-name" placeholder="Your Name"/>
+              <input class="cf-field" type="email" id="cf-email" placeholder="Your Email"/>
+              <input class="cf-field cf-full" type="text" id="cf-sub" placeholder="Subject"/>
+              <textarea class="cf-field cf-full" id="cf-msg" placeholder="Your message..."></textarea>
+            </div>
+            <button class="cf-btn" onclick="submitForm()">Send Message →</button>
+          </div>
+          <div class="cf-ok" id="cf-ok">✅ Message sent! Ali will get back to you soon.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="wrap">
+    <p>Designed & Built by <b>Ali Sher Khan</b> · University of Haripur · 2025</p>
+    <p style="margin-top:6px;font-size:11px;opacity:.5">🏆 KP Government RSP Grant Awardee · alisher25462@gmail.com · +92-03177908767</p>
+  </div>
+</footer>
+
+<script>
+/* THREE.JS STARFIELD */
+(function(){
+  const canvas = document.getElementById('space-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);
+  camera.position.z=1;
+
+  const N=3000, pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){
+    pos[i*3]=(Math.random()-.5)*10;
+    pos[i*3+1]=(Math.random()-.5)*10;
+    pos[i*3+2]=(Math.random()-.5)*10;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat=new THREE.PointsMaterial({color:0x67e8f9,size:0.016,transparent:true,opacity:.7,sizeAttenuation:true});
+  const stars=new THREE.Points(geo,mat);
+  scene.add(stars);
+
+  const N2=500, pos2=new Float32Array(N2*3);
+  for(let i=0;i<N2;i++){
+    const r=Math.random()*2.5, t=Math.random()*Math.PI*2, p=Math.acos(Math.random()*2-1);
+    pos2[i*3]=r*Math.sin(p)*Math.cos(t);
+    pos2[i*3+1]=r*Math.sin(p)*Math.sin(t);
+    pos2[i*3+2]=r*Math.cos(p)-1;
+  }
+  const geo2=new THREE.BufferGeometry();
+  geo2.setAttribute('position',new THREE.BufferAttribute(pos2,3));
+  const mat2=new THREE.PointsMaterial({color:0x3b82f6,size:0.011,transparent:true,opacity:.45});
+  scene.add(new THREE.Points(geo2,mat2));
+
+  let mx=0,my=0;
+  document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*.0006;my=(e.clientY/innerHeight-.5)*.0006});
+  window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+  let t=0;
+  (function anim(){
+    requestAnimationFrame(anim);
+    t+=.0003;
+    stars.rotation.y+=.00016+mx;
+    stars.rotation.x+=.00008+my;
+    stars.rotation.z+=.00004;
+    mat.opacity=.6+Math.sin(t*2.5)*.1;
+    renderer.render(scene,camera);
+  })();
+})();
+
+/* PARTICLES */
+(function(){
+  const l=document.getElementById('pt-layer');
+  for(let i=0;i<28;i++){
+    const p=document.createElement('div');p.className='pt';
+    const s=1+Math.random()*2.2;
+    p.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${10+Math.random()*15}s;animation-delay:-${Math.random()*22}s;opacity:${.15+Math.random()*.45}`;
+    l.appendChild(p);
+  }
+})();
+
+/* CURSOR */
+(function(){
+  const c=document.getElementById('cur'),r=document.getElementById('cur-ring');
+  let rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{c.style.left=e.clientX+'px';c.style.top=e.clientY+'px'});
+  document.querySelectorAll('a,button,.ac,.pc,.sk-c,.cert-c').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{c.style.width='15px';c.style.height='15px';r.style.width='44px';r.style.height='44px';r.style.borderColor='rgba(6,182,212,.65)'});
+    el.addEventListener('mouseleave',()=>{c.style.width='8px';c.style.height='8px';r.style.width='30px';r.style.height='30px';r.style.borderColor='rgba(6,182,212,.4)'});
+  });
+  (function ar(){
+    rx+=(parseFloat(c.style.left||0)-rx)*.12;
+    ry+=(parseFloat(c.style.top||0)-ry)*.12;
+    r.style.left=rx+'px';r.style.top=ry+'px';
+    requestAnimationFrame(ar);
+  })();
+})();
+
+/* NAV */
+window.addEventListener('scroll',()=>{document.getElementById('nav').classList.toggle('solid',scrollY>60)});
+
+/* REVEAL */
+const rvEls=document.querySelectorAll('.rv');
+new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.1}).observe&&
+document.querySelectorAll('.rv').forEach(el=>new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.1}).observe(el));
+
+/* SKILL BARS */
+document.querySelectorAll('.sk-c,.tools-row').forEach(el=>{
+  new IntersectionObserver(entries=>entries.forEach(e=>{
+    if(e.isIntersecting){e.target.querySelectorAll('.bar-fill').forEach(b=>b.style.width=b.dataset.w+'%');}
+  }),{threshold:.3}).observe(el);
+});
+
+/* HERO CARD TILT */
+const card=document.getElementById('hero-card');
+if(card){
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`perspective(800px) rotateY(${x*12}deg) rotateX(${-y*12}deg) scale(1.02)`;
+    card.style.transition='transform .05s';
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform='';card.style.transition='transform .5s ease'});
+}
+
+/* FORM */
+function submitForm(){
+  const n=document.getElementById('cf-name').value.trim(),e=document.getElementById('cf-email').value.trim(),m=document.getElementById('cf-msg').value.trim();
+  if(!n||!e||!m){alert('Please fill in all required fields.');return;}
+  document.getElementById('cf-form').style.display='none';
+  document.getElementById('cf-ok').style.display='block';
+}
+</script>
+</body>
+</html>
